@@ -1,0 +1,6 @@
+{
+  "name": "StockScan Sheets",
+  "description": "ระบบสแกนนับสต๊อกบาร์โค้ดความเร็วสูง พร้อมช่องสแกน Batch / Location และบันทึกข้อมูลลง Google Sheets อัตโนมัติ",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

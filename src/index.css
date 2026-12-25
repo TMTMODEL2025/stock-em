@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans Thai", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* SAP Fiori Morning Horizon Tokens */
+  --color-fiori-canvas: #f5f6f7;
+  --color-fiori-surface: #ffffff;
+  --color-fiori-ink: #1d2d3e;
+  --color-fiori-muted: #556b82;
+  --color-fiori-border: #d9dcdf;
+  --color-fiori-brand: #0070f2;
+  --color-fiori-brand-hover: #0064d9;
+  --color-fiori-brand-tint: #ebf5fe;
+  --color-fiori-positive: #256f3a;
+  --color-fiori-critical: #e76500;
+  --color-fiori-negative: #aa0808;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #1d2d3e;
+    background-color: #f5f6f7;
+    -webkit-tap-highlight-color: rgba(0, 112, 242, 0.12);
+  }
+
+  body {
+    background-color: #f5f6f7;
+    color: #1d2d3e;
+    overflow-x: hidden;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Signature SAP Fiori Morning Horizon card elevation & input anatomy */
+.fiori-card {
+  background-color: #ffffff;
+  border: 1px solid #d9dcdf;
+  box-shadow: 0 1px 4px rgba(29, 45, 62, 0.06);
+}
+
+.fiori-input {
+  background-color: #ffffff;
+  border: 1px solid #a9b4be;
+  border-bottom-width: 2px;
+  border-bottom-color: #556b82;
+  color: #1d2d3e;
+  transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fiori-input:focus {
+  outline: none;
+  border-color: #0070f2;
+  border-bottom-color: #0070f2;
+  box-shadow: 0 0 0 2px rgba(0, 112, 242, 0.18);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

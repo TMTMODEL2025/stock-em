@@ -1,0 +1,412 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
+import {
+  Camera,
+  CameraOff,
+  Layers,
+  MapPin,
+  AlertCircle,
+  ScanBarcode,
+  RefreshCw,
+} from 'lucide-react';
+import { ScanTargetField } from '../types/stock';
+
+interface InlineBarcodeCameraProps {
+  activeTarget: ScanTargetField;
+  onChangeTarget: (target: ScanTargetField) => void;
+  pendingBatchCount: number;
+  lastScanLabel: string | null;
+  onBarcodeDetected: (code: string, target: ScanTargetField) => void;
+}
+
+// Strictly 1D linear barcodes only (excludes QR_CODE, DATA_MATRIX, AZTEC, PDF_417, MAXICODE)
+const BARCODE_1D_FORMATS: Html5QrcodeSupportedFormats[] = [
+  Html5QrcodeSupportedFormats.CODE_128,
+  Html5QrcodeSupportedFormats.CODE_39,
+  Html5QrcodeSupportedFormats.CODE_93,
+  Html5QrcodeSupportedFormats.CODABAR,
+  Html5QrcodeSupportedFormats.EAN_13,
+  Html5QrcodeSupportedFormats.EAN_8,
+  Html5QrcodeSupportedFormats.ITF,
+  Html5QrcodeSupportedFormats.UPC_A,
+  Html5QrcodeSupportedFormats.UPC_E,
+  Html5QrcodeSupportedFormats.UPC_EAN_EXTENSION,
+  Html5QrcodeSupportedFormats.RSS_14,
+  Html5QrcodeSupportedFormats.RSS_EXPANDED,
+];
+
+const BARCODE_1D_FORMAT_SET = new Set<Html5QrcodeSupportedFormats>(BARCODE_1D_FORMATS);
+
+export const InlineBarcodeCamera: React.FC<InlineBarcodeCameraProps> = ({
+  activeTarget,
+  onChangeTarget,
+  pendingBatchCount,
+  lastScanLabel,
+  onBarcodeDetected,
+}) => {
+  const scannerRef = useRef<Html5Qrcode | null>(null);
+  const activeTargetRef = useRef<ScanTargetField>(activeTarget);
+  const onDetectedRef = useRef(onBarcodeDetected);
+  const lastCodeRef = useRef<{ code: string; time: number }>({ code: '', time: 0 });
+
+  const [cameraActive, setCameraActive] = useState(true);
+  const [isStarting, setIsStarting] = useState(true);
+  const [cameraNotice, setCameraNotice] = useState<string | null>(null);
+  const [availableCameras, setAvailableCameras] = useState<Array<{ id: string; label: string }>>([]);
+  const [selectedCameraIdx, setSelectedCameraIdx] = useState(0);
+  const [flashSuccess, setFlashSuccess] = useState(false);
+  const [restartCounter, setRestartCounter] = useState(0);
+
+  useEffect(() => {
+    activeTargetRef.current = activeTarget;
+  }, [activeTarget]);
+
+  useEffect(() => {
+    onDetectedRef.current = onBarcodeDetected;
+  }, [onBarcodeDetected]);
+
+  useEffect(() => {
+    if (!cameraActive) {
+      setIsStarting(false);
+      return;
+    }
+
+    let isMounted = true;
+    const elementId = 'fiori-inline-barcode-camera';
+    setCameraNotice(null);
+    setIsStarting(true);
+
+    const stopExisting = async () => {
+      const existing = scannerRef.current;
+      scannerRef.current = null;
+      if (existing) {
+        try {
+          await existing.stop();
+        } catch {
+          // Ignore stop errors
+        }
+        try {
+          existing.clear();
+        } catch {
+          // Ignore clear errors
+        }
+      }
+    };
+
+    const scanConfig = {
+      fps: 15,
+      qrbox: (viewfinderWidth: number, viewfinderHeight: number) => ({
+        width: Math.max(210, Math.min(340, Math.floor(viewfinderWidth * 0.86))),
+        height: Math.max(84, Math.min(126, Math.floor(viewfinderHeight * 0.42))),
+      }),
+      aspectRatio: 1.77,
+    };
+
+    const handleDecode = (
+      decodedText: string,
+      decodedResult: { result?: { format?: { format?: Html5QrcodeSupportedFormats } } }
+    ) => {
+      if (!isMounted) return;
+
+      const detectedFormat = decodedResult?.result?.format?.format;
+      if (detectedFormat !== undefined && !BARCODE_1D_FORMAT_SET.has(detectedFormat)) {
+        return;
+      }
+
+      const cleaned = decodedText.trim();
+      if (!cleaned) return;
+
+      const now = Date.now();
+      if (lastCodeRef.current.code === cleaned && now - lastCodeRef.current.time < 1600) {
+        return;
+      }
+      if (now - lastCodeRef.current.time < 650) {
+        return;
+      }
+
+      lastCodeRef.current = { code: cleaned, time: now };
+      setFlashSuccess(true);
+      window.setTimeout(() => {
+        if (isMounted) setFlashSuccess(false);
+      }, 320);
+
+      onDetectedRef.current(cleaned, activeTargetRef.current);
+    };
+
+    const startCamera = async () => {
+      await stopExisting();
+      if (!isMounted) return;
+
+      if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+        if (isMounted) {
+          setIsStarting(false);
+          setCameraNotice(
+            'เบราว์เซอร์นี้ไม่รองรับการเปิดกล้อง — สามารถใช้เครื่องยิงบาร์โค้ดหรือพิมพ์ลงช่อง Batch / Location ด้านล่างได้ทันที'
+          );
+        }
+        return;
+      }
+
+      try {
+        let cameras: Array<{ id: string; label: string }> = [];
+        try {
+          cameras = await Html5Qrcode.getCameras();
+        } catch {
+          cameras = [];
+        }
+
+        if (!isMounted) return;
+
+        if (cameras.length === 0) {
+          setAvailableCameras([]);
+          setIsStarting(false);
+          setCameraNotice(
+            'ไม่พบกล้องบนอุปกรณ์นี้ — สามารถใช้เครื่องยิงบาร์โค้ด USB/Bluetooth ลงช่อง Batch / Location ด้านล่างได้ทันที'
+          );
+          return;
+        }
+
+        // Order rear/environment cameras first for mobile scanning
+        const sortedCameras = [...cameras].sort((a, b) => {
+          const aBack = /back|rear|environment/i.test(a.label) ? 0 : 1;
+          const bBack = /back|rear|environment/i.test(b.label) ? 0 : 1;
+          return aBack - bBack;
+        });
+
+        setAvailableCameras(sortedCameras);
+        const safeIdx = selectedCameraIdx % sortedCameras.length;
+        const chosenCamera = sortedCameras[safeIdx];
+
+        const html5QrCode = new Html5Qrcode(elementId, {
+          formatsToSupport: BARCODE_1D_FORMATS,
+          verbose: false,
+        });
+        scannerRef.current = html5QrCode;
+
+        try {
+          await html5QrCode.start(
+            chosenCamera.id,
+            scanConfig,
+            handleDecode,
+            () => {
+              // Keep scanning silently
+            }
+          );
+        } catch {
+          // Fallback to generic user-facing / default video device if specific ID failed
+          await html5QrCode.start(
+            { facingMode: 'user' },
+            scanConfig,
+            handleDecode,
+            () => {
+              // Keep scanning silently
+            }
+          );
+        }
+
+        if (isMounted) {
+          setIsStarting(false);
+        }
+      } catch (err) {
+        if (!isMounted) return;
+        setIsStarting(false);
+        const errText = String(err ?? '');
+        if (/NotAllowedError|Permission/i.test(errText)) {
+          setCameraNotice(
+            'ยังไม่ได้อนุญาตการใช้งานกล้อง กรุณากดอนุญาตกล้องในเบราว์เซอร์ หรือใช้เครื่องยิงบาร์โค้ดลงช่องด้านล่างแทน'
+          );
+        } else if (/NotFoundError|Requested device not found/i.test(errText)) {
+          setCameraNotice(
+            'ไม่พบกล้องบนอุปกรณ์นี้ — สามารถใช้เครื่องยิงบาร์โค้ด USB/Bluetooth ลงช่อง Batch / Location ด้านล่างได้ทันที'
+          );
+        } else {
+          setCameraNotice(
+            'ไม่สามารถเปิดกล้องได้ในขณะนี้ สามารถใช้เครื่องยิงบาร์โค้ดหรือพิมพ์ลงช่อง Batch / Location ด้านล่างได้ทันที'
+          );
+        }
+      }
+    };
+
+    startCamera();
+
+    return () => {
+      isMounted = false;
+      stopExisting();
+    };
+  }, [cameraActive, selectedCameraIdx, restartCounter]);
+
+  return (
+    <section
+      aria-label="กล้องสแกนบาร์โค้ด 1D ด้านบน"
+      className="fiori-card rounded-2xl overflow-hidden"
+    >
+      {/* Prominent Camera Mode Header Bar */}
+      <div className="px-4 py-3 bg-white border-b border-[#e5e7eb] flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <ScanBarcode
+            className={`w-5 h-5 shrink-0 ${
+              activeTarget === 'batch' ? 'text-[#0070f2]' : 'text-[#256f3a]'
+            }`}
+            aria-hidden="true"
+          />
+          <div className="min-w-0">
+            <h1 className="text-sm sm:text-base font-bold text-[#1d2d3e] truncate">
+              {activeTarget === 'batch'
+                ? 'กำลังสแกน: Batch (สะสมรายการ)'
+                : 'กำลังสแกน: Location (ยิงเพื่อบันทึกทันที)'}
+            </h1>
+            <p className="text-[11px] text-[#556b82] truncate">
+              เฉพาะบาร์โค้ด 1D เท่านั้น · ไม่รับ QR Code
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {cameraActive && availableCameras.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setSelectedCameraIdx((i) => (i + 1) % availableCameras.length)}
+              className="min-h-[40px] inline-flex items-center gap-1 px-2.5 text-xs font-semibold text-[#0070f2] bg-[#ebf5fe] border border-[#b9d9fb] rounded-xl hover:bg-[#dcecfd] transition-colors whitespace-nowrap shrink-0"
+              aria-label="สลับกล้อง"
+            >
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>สลับกล้อง</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setCameraActive((v) => !v)}
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3 text-xs font-semibold text-[#1d2d3e] bg-[#f5f6f7] border border-[#d9dcdf] rounded-xl hover:bg-[#ebedf0] transition-colors whitespace-nowrap shrink-0"
+          >
+            {cameraActive ? (
+              <>
+                <CameraOff className="w-4 h-4 text-[#556b82]" aria-hidden="true" />
+                <span>พักกล้อง</span>
+              </>
+            ) : (
+              <>
+                <Camera className="w-4 h-4 text-[#0070f2]" aria-hidden="true" />
+                <span>เปิดกล้อง</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Dominant Inline Camera Viewport */}
+      <div
+        className={`relative w-full bg-[#131e29] transition-all ${
+          cameraActive ? 'min-h-[200px] sm:min-h-[250px]' : 'min-h-[84px]'
+        } flex items-center justify-center overflow-hidden`}
+      >
+        {cameraActive ? (
+          <>
+            <div id="fiori-inline-barcode-camera" className="w-full" />
+
+            {/* Crisp Visual Flash Overlay on 1D Barcode Read */}
+            {flashSuccess && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[#256f3a]/30 border-4 border-[#36a41d] transition-opacity"
+              />
+            )}
+
+            {isStarting && !cameraNotice && (
+              <div className="absolute inset-0 flex items-center justify-center bg-[#131e29] text-sm text-white">
+                กำลังเปิดกล้องสแกนบาร์โค้ด 1D...
+              </div>
+            )}
+
+            {cameraNotice && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 bg-[#131e29] text-center">
+                <AlertCircle className="w-6 h-6 text-[#9ecbf9]" aria-hidden="true" />
+                <p className="text-xs sm:text-sm text-white/90 max-w-sm leading-relaxed">
+                  {cameraNotice}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setRestartCounter((c) => c + 1)}
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-4 text-xs font-semibold text-white bg-[#0070f2] rounded-xl hover:bg-[#0064d9]"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>ตรวจสอบกล้องอีกครั้ง</span>
+                </button>
+              </div>
+            )}
+
+            {lastScanLabel && !cameraNotice && !isStarting && (
+              <div className="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 max-w-[92%] px-3.5 py-1.5 rounded-lg bg-[#1d2d3e]/88 backdrop-blur-xs text-white text-xs font-mono truncate">
+                {lastScanLabel}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="py-5 px-4 text-center text-xs text-white/80">
+            พักกล้องอยู่ — กด “เปิดกล้อง” ด้านบน หรือยิงบาร์โค้ดลงช่อง Batch / Location ด้านล่างได้ทันที
+          </div>
+        )}
+      </div>
+
+      {/* Prominent 2-Step SAP Fiori Target Switcher directly below viewfinder */}
+      <div className="p-3 bg-[#f5f6f7] border-t border-[#e5e7eb] grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onClick={() => onChangeTarget('batch')}
+          className={`min-h-[52px] px-3 py-2 rounded-xl border text-left transition-all flex items-center gap-2.5 ${
+            activeTarget === 'batch'
+              ? 'bg-[#0070f2] text-white border-[#0070f2] shadow-xs'
+              : 'bg-white text-[#1d2d3e] border-[#d9dcdf] hover:border-[#0070f2]'
+          }`}
+        >
+          <Layers
+            className={`w-5 h-5 shrink-0 ${
+              activeTarget === 'batch' ? 'text-white' : 'text-[#0070f2]'
+            }`}
+            aria-hidden="true"
+          />
+          <div className="min-w-0">
+            <div className="text-xs sm:text-sm font-bold leading-tight truncate">
+              1. สแกน Batch
+            </div>
+            <div
+              className={`text-[11px] leading-tight mt-0.5 truncate tabular-nums ${
+                activeTarget === 'batch' ? 'text-white/85' : 'text-[#556b82]'
+              }`}
+            >
+              สะสมไว้ ({pendingBatchCount} รายการ)
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onChangeTarget('location')}
+          className={`min-h-[52px] px-3 py-2 rounded-xl border text-left transition-all flex items-center gap-2.5 ${
+            activeTarget === 'location'
+              ? 'bg-[#256f3a] text-white border-[#256f3a] shadow-xs'
+              : 'bg-white text-[#1d2d3e] border-[#d9dcdf] hover:border-[#256f3a]'
+          }`}
+        >
+          <MapPin
+            className={`w-5 h-5 shrink-0 ${
+              activeTarget === 'location' ? 'text-white' : 'text-[#256f3a]'
+            }`}
+            aria-hidden="true"
+          />
+          <div className="min-w-0">
+            <div className="text-xs sm:text-sm font-bold leading-tight truncate">
+              2. สแกน Location
+            </div>
+            <div
+              className={`text-[11px] leading-tight mt-0.5 truncate ${
+                activeTarget === 'location' ? 'text-white/85' : 'text-[#556b82]'
+              }`}
+            >
+              {pendingBatchCount > 0 ? 'ยิงเพื่อบันทึกทันที' : 'สแกน Batch ก่อน'}
+            </div>
+          </div>
+        </button>
+      </div>
+    </section>
+  );
+};
