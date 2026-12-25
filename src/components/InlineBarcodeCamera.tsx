@@ -97,7 +97,7 @@ export const InlineBarcodeCamera: React.FC<InlineBarcodeCameraProps> = ({
     const scanConfig = {
       fps: 15,
       qrbox: (viewfinderWidth: number, viewfinderHeight: number) => {
-        const visibleHeight = viewportRef.current?.clientHeight || 180;
+        const visibleHeight = viewportRef.current?.clientHeight || 250;
         const margin = 16;
         const maxWidth = Math.floor(viewfinderWidth);
         const maxHeight = Math.floor(Math.min(viewfinderHeight, visibleHeight));
@@ -303,7 +303,7 @@ export const InlineBarcodeCamera: React.FC<InlineBarcodeCameraProps> = ({
       <div
         ref={viewportRef}
         className={`relative w-full bg-[#131e29] transition-all ${
-          cameraActive ? 'h-[180px] sm:h-[220px]' : 'h-[56px]'
+          cameraActive ? 'h-[250px] sm:h-[290px]' : 'h-[56px]'
         } flex items-center justify-center overflow-hidden`}
       >
         {cameraActive ? (

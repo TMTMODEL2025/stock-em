@@ -109,28 +109,57 @@ function doPost(e) {
   }
 }`;
 
-export function isValidAppsScriptUrl(url: string): boolean {
+export function validateAppsScriptWebhookUrl(url: string): string | null {
   const trimmed = url.trim();
-  if (!trimmed) return false;
+  if (!trimmed) return null;
   try {
     const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return 'URL ต้องขึ้นต้นด้วย https://';
+    }
+    if (parsed.hostname.includes('docs.google.com')) {
+      return 'นี่คือลิงก์ไฟล์ Google Sheets ไม่ใช่ลิงก์ Apps Script Web App กรุณานำลิงก์ที่ขึ้นต้นด้วย https://script.google.com/macros/s/.../exec มาวาง';
+    }
+    if (parsed.hostname.includes('script.google.com') && parsed.pathname.endsWith('/dev')) {
+      return 'ลิงก์ลงท้ายด้วย /dev ใช้ทดสอบภายในเท่านั้น กรุณาใช้ลิงก์ที่ลงท้ายด้วย /exec จากหน้า Deploy → Web app';
+    }
+    return null;
   } catch {
-    return false;
+    return 'รูปแบบ URL ไม่ถูกต้อง กรุณาวางลิงก์ Google Apps Script Web App (https://...)';
   }
+}
+
+export function isValidAppsScriptUrl(url: string): boolean {
+  return Boolean(url.trim()) && validateAppsScriptWebhookUrl(url) === null;
 }
 
 async function postToWebhook(
   webhookUrl: string,
   payload: Record<string, unknown>
 ): Promise<{ ok: boolean; sheetName?: string; error?: string }> {
-  const res = await fetch(webhookUrl.trim(), {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'text/plain;charset=utf-8',
-    },
-    body: JSON.stringify(payload),
-  });
+  const urlError = validateAppsScriptWebhookUrl(webhookUrl);
+  if (urlError) {
+    throw new Error(urlError);
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(webhookUrl.trim(), {
+      method: 'POST',
+      mode: 'cors',
+      redirect: 'follow',
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8',
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new Error(
+      'เชื่อมต่อ Apps Script ไม่สำเร็จ (CORS/เครือข่าย) กรุณาตรวจว่า Deploy เป็น Web app, Execute as: Me, Who has access: Anyone และใช้ลิงก์ /exec ล่าสุด'
+    );
+  }
 
   if (!res.ok) {
     throw new Error(`Webhook ตอบกลับรหัสข้อผิดพลาด (${res.status})`);
@@ -144,12 +173,17 @@ async function postToWebhook(
     }
     return json;
   } catch (err) {
-    if (err instanceof Error && err.message !== 'Unexpected token' && !text.trim().startsWith('<')) {
+    if (
+      err instanceof Error &&
+      !err.message.includes('Unexpected token') &&
+      !err.message.includes('JSON') &&
+      !text.trim().startsWith('<')
+    ) {
       throw err;
     }
-    if (text.trim().toLowerCase().includes('error') || text.trim().startsWith('<!DOCTYPE')) {
+    if (text.trim().toLowerCase().includes('error') || text.trim().startsWith('<')) {
       throw new Error(
-        'ไม่สามารถอ่านผลลัพธ์ JSON จาก Apps Script ได้ กรุณาตรวจสอบว่าตั้งค่าสิทธิ์ Web App เป็น "ทุกคน (Anyone)"'
+        'Apps Script ตอบกลับเป็นหน้า HTML แทน JSON กรุณาตั้งค่าสิทธิ์ Deployment เป็น "ทุกคน (Anyone)" และสร้าง New deployment ใหม่'
       );
     }
     return { ok: true };
@@ -168,15 +202,17 @@ export async function appendRecordsToWebhook(
   records: StockScanRecord[]
 ): Promise<void> {
   if (records.length === 0) return;
+  const serialized = records.map((record) => ({
+    localId: record.localId,
+    timestamp: record.timestamp,
+    location: record.location,
+    batch: record.batch,
+    operator: record.operator,
+  }));
   await postToWebhook(webhookUrl, {
     action: 'append',
-    records: records.map((record) => ({
-      localId: record.localId,
-      timestamp: record.timestamp,
-      location: record.location,
-      batch: record.batch,
-      operator: record.operator,
-    })),
+    records: serialized,
+    ...(serialized.length === 1 ? { record: serialized[0] } : {}),
   });
 }
 
@@ -210,7 +246,26 @@ export async function deleteRecordInWebhook(
 export async function fetchRowsFromWebhook(
   webhookUrl: string
 ): Promise<{ sheetName?: string; records: StockScanRecord[] }> {
-  const res = await fetch(webhookUrl.trim(), { method: 'GET' });
+  const urlError = validateAppsScriptWebhookUrl(webhookUrl);
+  if (urlError) {
+    throw new Error(urlError);
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(webhookUrl.trim(), {
+      method: 'GET',
+      mode: 'cors',
+      redirect: 'follow',
+      credentials: 'omit',
+      cache: 'no-store',
+    });
+  } catch {
+    throw new Error(
+      'ไม่สามารถดึงข้อมูลจาก Apps Script ได้ กรุณาตรวจสอบสิทธิ์ Web App เป็น "ทุกคน (Anyone)"'
+    );
+  }
+
   if (!res.ok) {
     throw new Error(`ไม่สามารถดึงข้อมูลจาก Google Sheets ได้ (${res.status})`);
   }
@@ -259,9 +314,17 @@ export function formatLocalTimestamp(date = new Date()): string {
   return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
 }
 
+export const EMBEDDED_APPS_SCRIPT_WEBHOOK_URL =
+  'https://script.google.com/macros/s/AKfycbx22nAJXiWsH_fU2z7acYyp6CmotqCcg2gAuN4EEZ542U6ezx-K9myq34b_d9rG2its/exec';
+
+const ENV_WEBHOOK_URL = (
+  import.meta.env.VITE_GOOGLE_SHEETS_WEBHOOK_URL || EMBEDDED_APPS_SCRIPT_WEBHOOK_URL
+).trim();
+const ENV_SHEET_URL = (import.meta.env.VITE_GOOGLE_SHEETS_URL || '').trim();
+
 export const DEFAULT_WEBHOOK_CONFIG: SheetWebhookConfig = {
-  webhookUrl: '',
-  sheetUrl: '',
-  sheetName: '',
+  webhookUrl: ENV_WEBHOOK_URL,
+  sheetUrl: ENV_SHEET_URL,
+  sheetName: ENV_WEBHOOK_URL ? 'Google Sheets (StockCount)' : '',
   operatorName: 'Staff',
 };

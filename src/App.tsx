@@ -15,9 +15,9 @@ import {
   fetchRowsFromWebhook,
   formatLocalTimestamp,
   generateShortId,
-  isValidAppsScriptUrl,
   testWebhookConnection,
   updateRecordInWebhook,
+  validateAppsScriptWebhookUrl,
 } from './services/googleSheets';
 import {
   PendingBatchItem,
@@ -81,10 +81,20 @@ function loadStoredWebhookConfig(): SheetWebhookConfig {
     const raw = localStorage.getItem(STORAGE_WEBHOOK_KEY);
     if (!raw) return DEFAULT_WEBHOOK_CONFIG;
     const parsed = JSON.parse(raw);
+    const savedUrl = typeof parsed.webhookUrl === 'string' ? parsed.webhookUrl.trim() : '';
+    const effectiveUrl = savedUrl || DEFAULT_WEBHOOK_CONFIG.webhookUrl;
     return {
-      webhookUrl: typeof parsed.webhookUrl === 'string' ? parsed.webhookUrl : '',
-      sheetUrl: typeof parsed.sheetUrl === 'string' ? parsed.sheetUrl : '',
-      sheetName: typeof parsed.sheetName === 'string' ? parsed.sheetName : '',
+      webhookUrl: effectiveUrl,
+      sheetUrl:
+        typeof parsed.sheetUrl === 'string' && parsed.sheetUrl.trim()
+          ? parsed.sheetUrl
+          : DEFAULT_WEBHOOK_CONFIG.sheetUrl,
+      sheetName:
+        typeof parsed.sheetName === 'string' && parsed.sheetName.trim()
+          ? parsed.sheetName
+          : effectiveUrl
+          ? DEFAULT_WEBHOOK_CONFIG.sheetName
+          : '',
       operatorName:
         typeof parsed.operatorName === 'string' && parsed.operatorName.trim()
           ? parsed.operatorName
@@ -203,6 +213,10 @@ export default function App() {
               ids.has(r.localId) ? { ...r, syncStatus: 'synced', errorMessage: undefined } : r
             )
           );
+          setStatusBanner({
+            type: 'success',
+            message: `ส่งเข้า Google Sheets สำเร็จ (${batchGroup.length} Batch → ${batchGroup[0].location})`,
+          });
         } catch (err) {
           const message =
             err instanceof Error ? err.message : 'ไม่สามารถส่งข้อมูลเข้า Google Sheets ได้';
@@ -214,6 +228,10 @@ export default function App() {
               ids.has(r.localId) ? { ...r, syncStatus: 'error', errorMessage: message } : r
             )
           );
+          setStatusBanner({
+            type: 'error',
+            message: `ซิงค์ Google Sheets ไม่สำเร็จ: ${message}`,
+          });
         }
       }
     } finally {
@@ -300,7 +318,9 @@ export default function App() {
       setLastCameraLabel(`บันทึกแล้ว ${newRecords.length} Batch → ${cleanedLocation}`);
       setStatusBanner({
         type: 'success',
-        message: `บันทึก ${newRecords.length} Batch เข้า Location "${cleanedLocation}" เรียบร้อยแล้ว`,
+        message: hasWebhook
+          ? `บันทึก ${newRecords.length} Batch เข้า "${cleanedLocation}" แล้ว — กำลังส่งเข้า Google Sheets...`
+          : `บันทึกในเครื่อง ${newRecords.length} Batch เข้า "${cleanedLocation}" แล้ว (ยังไม่ได้เชื่อม Google Sheets)`,
       });
 
       if (hasWebhook) {
@@ -356,18 +376,21 @@ export default function App() {
       return;
     }
 
-    if (!isValidAppsScriptUrl(nextConfig.webhookUrl)) {
-      setSheetError('รูปแบบ URL ไม่ถูกต้อง กรุณาวางลิงก์ Google Apps Script Web App (https://...)');
+    const urlError = validateAppsScriptWebhookUrl(nextConfig.webhookUrl);
+    if (urlError) {
+      setSheetError(urlError);
       return;
     }
 
     setIsBusy(true);
     try {
       const result = await testWebhookConnection(nextConfig.webhookUrl);
-      setWebhookConfig({
+      const updatedConfig: SheetWebhookConfig = {
         ...nextConfig,
         sheetName: result.sheetName,
-      });
+      };
+      webhookConfigRef.current = updatedConfig;
+      setWebhookConfig(updatedConfig);
       setSheetSuccess(`เชื่อมต่อ Google Sheets สำเร็จ (${result.sheetName}) — พร้อมบันทึกอัตโนมัติ`);
     } catch (err) {
       setSheetError(
