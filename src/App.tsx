@@ -547,19 +547,19 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#f5f6f7] flex flex-col">
-      {/* SAP Fiori Morning Horizon Shell Bar (48px mobile / 56px desktop) */}
+      {/* Compact SAP Fiori Morning Horizon Shell Bar */}
       <header className="sticky top-0 z-30 w-full bg-white/95 backdrop-blur-md border-b border-[#d9dcdf]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-12 md:h-14 flex items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-11 md:h-13 flex items-center justify-between gap-6">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={() => setActiveView('scanner')}
-            className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0070f2] rounded-lg"
+            className="flex items-center gap-2 text-left whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0070f2] rounded-lg"
           >
-            <span className="w-7 h-7 rounded-lg bg-[#0070f2] text-white flex items-center justify-center shrink-0">
-              <ScanBarcode className="w-4 h-4" aria-hidden="true" />
+            <span className="w-6 h-6 rounded-md bg-[#0070f2] text-white flex items-center justify-center shrink-0">
+              <ScanBarcode className="w-3.5 h-3.5" aria-hidden="true" />
             </span>
-            <span className="font-display text-base font-bold tracking-tight text-[#1d2d3e]">
+            <span className="font-display text-sm sm:text-base font-bold tracking-tight text-[#1d2d3e]">
               StockScan
             </span>
           </button>
@@ -567,12 +567,12 @@ export default function App() {
           {/* Zone 2: Desktop Navigation Links */}
           <nav
             aria-label="เมนูหลัก"
-            className="hidden md:flex items-center gap-6 text-sm font-medium"
+            className="hidden md:flex items-center gap-6 text-xs font-medium"
           >
             <button
               type="button"
               onClick={() => setActiveView('scanner')}
-              className={`h-14 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+              className={`h-13 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                 activeView === 'scanner'
                   ? 'border-[#0070f2] text-[#0070f2] font-semibold'
                   : 'border-transparent text-[#556b82] hover:text-[#1d2d3e]'
@@ -583,7 +583,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveView('summary')}
-              className={`h-14 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+              className={`h-13 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                 activeView === 'summary'
                   ? 'border-[#0070f2] text-[#0070f2] font-semibold'
                   : 'border-transparent text-[#556b82] hover:text-[#1d2d3e]'
@@ -594,7 +594,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveView('sheet')}
-              className={`h-14 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+              className={`h-13 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                 activeView === 'sheet'
                   ? 'border-[#0070f2] text-[#0070f2] font-semibold'
                   : 'border-transparent text-[#556b82] hover:text-[#1d2d3e]'
@@ -607,7 +607,7 @@ export default function App() {
                 href={webhookConfig.sheetUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 h-14 border-b-2 border-transparent text-[#556b82] hover:text-[#1d2d3e] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 h-13 border-b-2 border-transparent text-[#556b82] hover:text-[#1d2d3e] transition-colors whitespace-nowrap shrink-0"
               >
                 <span>เปิดไฟล์ชีต</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -615,22 +615,22 @@ export default function App() {
             )}
           </nav>
 
-          {/* Zone 3: Single Action Control (Sound toggle on mobile / Sheet setup on desktop) */}
+          {/* Zone 3: Single Compact Action */}
           <div className="shrink-0">
             <button
               type="button"
               onClick={() => setSoundEnabled((v) => !v)}
-              className="md:hidden min-h-[36px] inline-flex items-center gap-1.5 px-3 text-xs font-semibold text-[#1d2d3e] bg-[#f5f6f7] border border-[#d9dcdf] rounded-lg whitespace-nowrap shrink-0"
+              className="md:hidden h-8 inline-flex items-center gap-1 px-2.5 text-[11px] font-semibold text-[#1d2d3e] bg-[#f5f6f7] border border-[#d9dcdf] rounded-lg whitespace-nowrap shrink-0"
               aria-label={soundEnabled ? 'ปิดเสียงบี๊บ' : 'เปิดเสียงบี๊บ'}
             >
               {soundEnabled ? (
                 <>
-                  <Volume2 className="w-4 h-4 text-[#256f3a]" aria-hidden="true" />
+                  <Volume2 className="w-3.5 h-3.5 text-[#256f3a]" aria-hidden="true" />
                   <span>เสียงเปิด</span>
                 </>
               ) : (
                 <>
-                  <VolumeX className="w-4 h-4 text-[#556b82]" aria-hidden="true" />
+                  <VolumeX className="w-3.5 h-3.5 text-[#556b82]" aria-hidden="true" />
                   <span>เสียงปิด</span>
                 </>
               )}
@@ -639,15 +639,15 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveView(activeView === 'sheet' ? 'scanner' : 'sheet')}
-              className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0070f2] rounded-lg hover:bg-[#0064d9] transition-colors whitespace-nowrap shrink-0"
+              className="hidden md:inline-flex items-center gap-1.5 h-8 px-3 text-xs font-semibold text-white bg-[#0070f2] rounded-lg hover:bg-[#0064d9] transition-colors whitespace-nowrap shrink-0"
             >
               <Settings2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>
                 {activeView === 'sheet'
                   ? 'ไปหน้าสแกน'
                   : isWebhookConnected
-                  ? 'จัดการ Google Sheets'
-                  : 'เชื่อม Google Sheets'}
+                  ? 'จัดการ Sheets'
+                  : 'เชื่อม Sheets'}
               </span>
             </button>
           </div>
@@ -655,7 +655,7 @@ export default function App() {
       </header>
 
       {/* Main Responsive SAP Fiori Viewport */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-5 pb-20 md:pb-8 space-y-4">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-2.5 sm:px-6 py-2.5 sm:py-4 pb-18 md:pb-8 space-y-3">
         {activeView === 'sheet' ? (
           <SheetSetupPanel
             config={webhookConfig}
@@ -699,33 +699,30 @@ export default function App() {
             )}
 
             {/* Compact SAP Fiori KPI Tiles */}
-            <section
-              aria-label="สรุปจำนวนการสแกน"
-              className="grid grid-cols-3 gap-2.5 sm:gap-4"
-            >
-              <div className="fiori-card rounded-2xl p-3 sm:p-4">
-                <div className="text-[11px] sm:text-xs font-medium text-[#556b82] truncate">
+            <section aria-label="สรุปจำนวนการสแกน" className="grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="fiori-card rounded-xl p-2.5 sm:p-3.5">
+                <div className="text-[10px] sm:text-xs font-medium text-[#556b82] truncate">
                   รอลง Location
                 </div>
-                <div className="mt-1 font-mono text-xl sm:text-2xl font-bold tabular-nums text-[#0070f2]">
+                <div className="mt-0.5 font-mono text-lg sm:text-xl font-bold tabular-nums text-[#0070f2] leading-tight">
                   {pendingBatches.length.toLocaleString()}
                 </div>
               </div>
 
-              <div className="fiori-card rounded-2xl p-3 sm:p-4">
-                <div className="text-[11px] sm:text-xs font-medium text-[#556b82] truncate">
+              <div className="fiori-card rounded-xl p-2.5 sm:p-3.5">
+                <div className="text-[10px] sm:text-xs font-medium text-[#556b82] truncate">
                   บันทึกแล้ว
                 </div>
-                <div className="mt-1 font-mono text-xl sm:text-2xl font-bold tabular-nums text-[#256f3a]">
+                <div className="mt-0.5 font-mono text-lg sm:text-xl font-bold tabular-nums text-[#256f3a] leading-tight">
                   {kpis.totalSaved.toLocaleString()}
                 </div>
               </div>
 
-              <div className="fiori-card rounded-2xl p-3 sm:p-4">
-                <div className="text-[11px] sm:text-xs font-medium text-[#556b82] truncate">
+              <div className="fiori-card rounded-xl p-2.5 sm:p-3.5">
+                <div className="text-[10px] sm:text-xs font-medium text-[#556b82] truncate">
                   Location
                 </div>
-                <div className="mt-1 font-mono text-xl sm:text-2xl font-bold tabular-nums text-[#1d2d3e]">
+                <div className="mt-0.5 font-mono text-lg sm:text-xl font-bold tabular-nums text-[#1d2d3e] leading-tight">
                   {kpis.uniqueLocations.toLocaleString()}
                 </div>
               </div>
@@ -748,12 +745,12 @@ export default function App() {
         )}
       </main>
 
-      {/* Mobile SAP Fiori Fixed Bottom Tab Bar */}
+      {/* Compact Mobile SAP Fiori Fixed Bottom Tab Bar */}
       <nav
         aria-label="แถบนำทางมือถือ"
         className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#d9dcdf] pb-safe"
       >
-        <div className="grid grid-cols-3 h-14">
+        <div className="grid grid-cols-3 h-12">
           <button
             type="button"
             onClick={() => setActiveView('scanner')}
@@ -764,11 +761,11 @@ export default function App() {
             {activeView === 'scanner' && (
               <span
                 aria-hidden="true"
-                className="absolute top-0 inset-x-6 h-0.5 bg-[#0070f2] rounded-b-full"
+                className="absolute top-0 inset-x-7 h-0.5 bg-[#0070f2] rounded-b-full"
               />
             )}
-            <ScanBarcode className="w-5 h-5" aria-hidden="true" />
-            <span className="text-[11px] font-semibold tracking-tight whitespace-nowrap">
+            <ScanBarcode className="w-4 h-4" aria-hidden="true" />
+            <span className="text-[10px] font-semibold tracking-tight whitespace-nowrap">
               สแกน
             </span>
           </button>
@@ -783,11 +780,11 @@ export default function App() {
             {activeView === 'summary' && (
               <span
                 aria-hidden="true"
-                className="absolute top-0 inset-x-6 h-0.5 bg-[#0070f2] rounded-b-full"
+                className="absolute top-0 inset-x-7 h-0.5 bg-[#0070f2] rounded-b-full"
               />
             )}
-            <BarChart3 className="w-5 h-5" aria-hidden="true" />
-            <span className="text-[11px] font-semibold tracking-tight whitespace-nowrap">
+            <BarChart3 className="w-4 h-4" aria-hidden="true" />
+            <span className="text-[10px] font-semibold tracking-tight whitespace-nowrap">
               สรุปยอด
             </span>
           </button>
@@ -802,11 +799,11 @@ export default function App() {
             {activeView === 'sheet' && (
               <span
                 aria-hidden="true"
-                className="absolute top-0 inset-x-6 h-0.5 bg-[#0070f2] rounded-b-full"
+                className="absolute top-0 inset-x-7 h-0.5 bg-[#0070f2] rounded-b-full"
               />
             )}
-            <FileSpreadsheet className="w-5 h-5" aria-hidden="true" />
-            <span className="text-[11px] font-semibold tracking-tight whitespace-nowrap">
+            <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
+            <span className="text-[10px] font-semibold tracking-tight whitespace-nowrap">
               Google Sheets
             </span>
           </button>

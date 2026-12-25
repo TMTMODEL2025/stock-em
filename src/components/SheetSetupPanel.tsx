@@ -67,13 +67,13 @@ export const SheetSetupPanel: React.FC<SheetSetupPanelProps> = ({
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-3 sm:space-y-4">
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 p-4 rounded-xl bg-[#fff0f0] border border-[#f5c2c2] text-sm text-[#aa0808]"
+          className="flex items-start gap-2 p-3 rounded-lg bg-[#fff0f0] border border-[#f5c2c2] text-xs text-[#aa0808]"
         >
-          <AlertCircle className="w-4 h-4 text-[#aa0808] mt-0.5 shrink-0" aria-hidden="true" />
+          <AlertCircle className="w-3.5 h-3.5 text-[#aa0808] mt-0.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
@@ -81,31 +81,30 @@ export const SheetSetupPanel: React.FC<SheetSetupPanelProps> = ({
       {successMessage && (
         <div
           role="status"
-          className="flex items-start gap-2.5 p-4 rounded-xl bg-[#eef8f0] border border-[#b7dfc1] text-sm text-[#256f3a]"
+          className="flex items-start gap-2 p-3 rounded-lg bg-[#eef8f0] border border-[#b7dfc1] text-xs text-[#256f3a]"
         >
-          <CheckCircle2 className="w-4 h-4 text-[#256f3a] mt-0.5 shrink-0" aria-hidden="true" />
+          <CheckCircle2 className="w-3.5 h-3.5 text-[#256f3a] mt-0.5 shrink-0" aria-hidden="true" />
           <span>{successMessage}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
         {/* Connection Configuration Card */}
-        <section className="lg:col-span-6 fiori-card rounded-2xl p-4 sm:p-6 space-y-5">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#256f3a]">
-              <FileSpreadsheet className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <section className="lg:col-span-6 fiori-card rounded-xl p-3.5 sm:p-5 space-y-3.5">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#256f3a]">
+              <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>เชื่อมต่อ Google Sheets แบบไม่ต้องล็อกอิน</span>
             </div>
-            <h2 className="text-lg font-bold text-[#1d2d3e]">ตั้งค่า Apps Script Web App</h2>
-            <p className="text-sm text-[#556b82]">
-              ระบบบันทึกในเครื่องอัตโนมัติทันที และส่งเข้า Google Sheets ทันทีทุกครั้งที่ยิงบาร์โค้ดเมื่อใส่ลิงก์
-              Web App
+            <h2 className="text-sm sm:text-base font-bold text-[#1d2d3e]">ตั้งค่า Apps Script Web App</h2>
+            <p className="text-xs text-[#556b82] leading-relaxed">
+              ระบบบันทึกในเครื่องอัตโนมัติทันที และส่งเข้า Google Sheets ทันทีเมื่อใส่ลิงก์ Web App
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label htmlFor="operator-name-input" className="block text-xs font-semibold text-[#556b82] mb-1.5">
+              <label htmlFor="operator-name-input" className="block text-[11px] font-semibold text-[#556b82] mb-1">
                 ชื่อผู้ตรวจนับ (Operator)
               </label>
               <input
@@ -114,12 +113,12 @@ export const SheetSetupPanel: React.FC<SheetSetupPanelProps> = ({
                 value={operatorName}
                 onChange={(e) => setOperatorName(e.target.value)}
                 placeholder="เช่น Staff-01 หรือ คลัง A"
-                className="fiori-input w-full h-12 px-3.5 text-sm rounded-xl"
+                className="fiori-input w-full h-9 px-3 text-xs sm:text-sm rounded-lg"
               />
             </div>
 
             <div>
-              <label htmlFor="webhook-url-input" className="block text-xs font-semibold text-[#556b82] mb-1.5">
+              <label htmlFor="webhook-url-input" className="block text-[11px] font-semibold text-[#556b82] mb-1">
                 Google Apps Script Web App URL
               </label>
               <input
@@ -128,12 +127,12 @@ export const SheetSetupPanel: React.FC<SheetSetupPanelProps> = ({
                 value={webhookUrl}
                 onChange={(e) => setWebhookUrl(e.target.value)}
                 placeholder="https://script.google.com/macros/s/.../exec"
-                className="fiori-input w-full h-12 px-3.5 text-sm font-mono rounded-xl"
+                className="fiori-input w-full h-9 px-3 text-xs font-mono rounded-lg"
               />
             </div>
 
             <div>
-              <label htmlFor="sheet-shortcut-url" className="block text-xs font-semibold text-[#556b82] mb-1.5">
+              <label htmlFor="sheet-shortcut-url" className="block text-[11px] font-semibold text-[#556b82] mb-1">
                 ลิงก์ไฟล์ Google Sheets (ไม่บังคับ)
               </label>
               <input
@@ -142,22 +141,22 @@ export const SheetSetupPanel: React.FC<SheetSetupPanelProps> = ({
                 value={sheetUrl}
                 onChange={(e) => setSheetUrl(e.target.value)}
                 placeholder="https://docs.google.com/spreadsheets/d/.../edit"
-                className="fiori-input w-full h-12 px-3.5 text-sm font-mono rounded-xl"
+                className="fiori-input w-full h-9 px-3 text-xs font-mono rounded-lg"
               />
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2.5 pt-2">
+            <div className="flex flex-wrap gap-2 pt-1">
               <button
                 type="submit"
                 disabled={isBusy}
-                className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 text-sm font-semibold text-white bg-[#0070f2] rounded-xl hover:bg-[#0064d9] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
+                className="h-9 flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-semibold text-white bg-[#0070f2] rounded-lg hover:bg-[#0064d9] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
               >
-                <Link2 className="w-4 h-4" aria-hidden="true" />
+                <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
                   {isBusy
                     ? 'กำลังทดสอบ...'
                     : webhookUrl.trim()
-                    ? 'บันทึกและทดสอบการเชื่อมต่อ'
+                    ? 'บันทึกและทดสอบ'
                     : 'บันทึกชื่อผู้ตรวจนับ'}
                 </span>
               </button>
@@ -165,7 +164,7 @@ export const SheetSetupPanel: React.FC<SheetSetupPanelProps> = ({
               <button
                 type="button"
                 onClick={onGoToScanner}
-                className="min-h-[48px] px-4 text-sm font-semibold text-[#1d2d3e] bg-white border border-[#bcc3ca] rounded-xl hover:bg-[#f5f6f7] transition-colors whitespace-nowrap shrink-0"
+                className="h-9 px-3 text-xs font-semibold text-[#1d2d3e] bg-white border border-[#bcc3ca] rounded-lg hover:bg-[#f5f6f7] transition-colors whitespace-nowrap shrink-0"
               >
                 กลับหน้าสแกน
               </button>
@@ -178,18 +177,18 @@ export const SheetSetupPanel: React.FC<SheetSetupPanelProps> = ({
                     onDisconnectWebhook();
                   }}
                   disabled={isBusy}
-                  className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 text-sm font-semibold text-[#aa0808] bg-white border border-[#f5c2c2] rounded-xl hover:bg-[#fff0f0] transition-colors whitespace-nowrap shrink-0"
+                  className="h-9 inline-flex items-center justify-center gap-1 px-3 text-xs font-semibold text-[#aa0808] bg-white border border-[#f5c2c2] rounded-lg hover:bg-[#fff0f0] transition-colors whitespace-nowrap shrink-0"
                 >
-                  <Unlink className="w-4 h-4" aria-hidden="true" />
-                  <span>ยกเลิกเชื่อม Webhook</span>
+                  <Unlink className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>ยกเลิกเชื่อม</span>
                 </button>
               )}
             </div>
           </form>
 
           {isConnected && (
-            <div className="pt-4 border-t border-[#e5e7eb] space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#556b82]">
+            <div className="pt-3 border-t border-[#e5e7eb] space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#556b82]">
                 <span>
                   ชีตปลายทาง:{' '}
                   <strong className="text-[#1d2d3e]">
@@ -204,30 +203,30 @@ export const SheetSetupPanel: React.FC<SheetSetupPanelProps> = ({
                     className="inline-flex items-center gap-1 font-semibold text-[#0070f2] underline"
                   >
                     <span>เปิดไฟล์ชีต</span>
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
                   </a>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={onSyncAllLocal}
                   disabled={isBusy || unsyncedCount === 0}
-                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-semibold text-[#256f3a] bg-[#eef8f0] border border-[#b7dfc1] rounded-xl hover:bg-[#e1f3e5] transition-colors whitespace-nowrap shrink-0 disabled:opacity-40"
+                  className="h-8 inline-flex items-center justify-center gap-1.5 px-2.5 text-[11px] font-semibold text-[#256f3a] bg-[#eef8f0] border border-[#b7dfc1] rounded-lg hover:bg-[#e1f3e5] transition-colors whitespace-nowrap shrink-0 disabled:opacity-40"
                 >
-                  <UploadCloud className="w-4 h-4" aria-hidden="true" />
-                  <span>ซิงค์รายการค้าง ({unsyncedCount})</span>
+                  <UploadCloud className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>ซิงค์ค้าง ({unsyncedCount})</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={onPullFromSheet}
                   disabled={isBusy}
-                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-semibold text-[#1d2d3e] bg-white border border-[#bcc3ca] rounded-xl hover:bg-[#f5f6f7] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
+                  className="h-8 inline-flex items-center justify-center gap-1.5 px-2.5 text-[11px] font-semibold text-[#1d2d3e] bg-white border border-[#bcc3ca] rounded-lg hover:bg-[#f5f6f7] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
                 >
-                  <RefreshCw className={`w-4 h-4 text-[#0070f2] ${isBusy ? 'animate-spin' : ''}`} aria-hidden="true" />
-                  <span>ดึงข้อมูลจาก Sheets</span>
+                  <RefreshCw className={`w-3.5 h-3.5 text-[#0070f2] ${isBusy ? 'animate-spin' : ''}`} aria-hidden="true" />
+                  <span>ดึงจาก Sheets</span>
                 </button>
               </div>
             </div>
@@ -235,34 +234,34 @@ export const SheetSetupPanel: React.FC<SheetSetupPanelProps> = ({
         </section>
 
         {/* 3-Step Apps Script Guide */}
-        <section className="lg:col-span-6 fiori-card rounded-2xl p-4 sm:p-6 space-y-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="space-y-1">
-              <h2 className="text-lg font-bold text-[#1d2d3e]">วิธีเชื่อมใน 3 ขั้นตอน</h2>
-              <p className="text-sm text-[#556b82]">
-                คัดลอกโค้ด Apps Script ด้านล่างไปวางใน Google Sheet ของคุณครั้งเดียว
+        <section className="lg:col-span-6 fiori-card rounded-xl p-3.5 sm:p-5 space-y-3">
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="space-y-0.5">
+              <h2 className="text-sm sm:text-base font-bold text-[#1d2d3e]">วิธีเชื่อมใน 3 ขั้นตอน</h2>
+              <p className="text-xs text-[#556b82]">
+                คัดลอกโค้ด Apps Script ไปวางใน Google Sheet ของคุณครั้งเดียว
               </p>
             </div>
             <button
               type="button"
               onClick={handleCopyScript}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 text-xs font-semibold text-[#0070f2] bg-[#ebf5fe] border border-[#9ecbf9] rounded-xl hover:bg-[#dcecfd] transition-colors whitespace-nowrap shrink-0"
+              className="h-8 inline-flex items-center gap-1 px-2.5 text-[11px] font-semibold text-[#0070f2] bg-[#ebf5fe] border border-[#9ecbf9] rounded-lg hover:bg-[#dcecfd] transition-colors whitespace-nowrap shrink-0"
             >
               {copiedScript ? (
                 <>
-                  <Check className="w-4 h-4 text-[#256f3a]" aria-hidden="true" />
+                  <Check className="w-3.5 h-3.5 text-[#256f3a]" aria-hidden="true" />
                   <span className="text-[#256f3a]">คัดลอกแล้ว</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-4 h-4" aria-hidden="true" />
+                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>คัดลอกโค้ด</span>
                 </>
               )}
             </button>
           </div>
 
-          <ol className="list-decimal list-inside space-y-1.5 text-sm text-[#1d2d3e] leading-relaxed">
+          <ol className="list-decimal list-inside space-y-1 text-xs text-[#1d2d3e] leading-relaxed">
             <li>
               เปิด Google Sheet แล้วไปที่เมนู{' '}
               <span className="font-semibold">ส่วนขยาย (Extensions) → Apps Script</span>
@@ -274,7 +273,7 @@ export const SheetSetupPanel: React.FC<SheetSetupPanelProps> = ({
             </li>
           </ol>
 
-          <pre className="p-3.5 rounded-xl bg-[#1d2d3e] text-[#f5f6f7] font-mono text-xs leading-relaxed overflow-x-auto max-h-64 overflow-y-auto">
+          <pre className="p-3 rounded-lg bg-[#1d2d3e] text-[#f5f6f7] font-mono text-[11px] leading-relaxed overflow-x-auto max-h-56 overflow-y-auto">
             <code>{APPS_SCRIPT_TEMPLATE}</code>
           </pre>
         </section>

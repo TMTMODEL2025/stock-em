@@ -212,44 +212,44 @@ export const StockRecordsTable: React.FC<StockRecordsTableProps> = ({
 
   return (
     <section className="fiori-card rounded-2xl overflow-hidden">
-      {/* SAP Fiori List Report Filter & Action Bar */}
-      <div className="p-4 sm:p-5 border-b border-[#e5e7eb] space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="grid grid-cols-2 sm:inline-flex p-1 bg-[#eff1f2] rounded-xl border border-[#d9dcdf]">
+      {/* Compact SAP Fiori Filter & Action Bar */}
+      <div className="p-3 sm:p-4 border-b border-[#e5e7eb] space-y-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="grid grid-cols-2 sm:inline-flex p-0.5 bg-[#eff1f2] rounded-lg border border-[#d9dcdf]">
             <button
               type="button"
               onClick={() => setViewTab('log')}
-              className={`min-h-[40px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+              className={`h-8 px-2.5 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 viewTab === 'log'
                   ? 'bg-white text-[#0070f2] shadow-xs'
                   : 'text-[#556b82] hover:text-[#1d2d3e]'
               }`}
             >
-              รายการที่บันทึก ({filteredRecords.length})
+              รายการ ({filteredRecords.length})
             </button>
             <button
               type="button"
               onClick={() => setViewTab('summary')}
-              className={`min-h-[40px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+              className={`h-8 px-2.5 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 viewTab === 'summary'
                   ? 'bg-white text-[#0070f2] shadow-xs'
                   : 'text-[#556b82] hover:text-[#1d2d3e]'
               }`}
             >
-              สรุปตาม Location ({summaryRows.length})
+              สรุป Location ({summaryRows.length})
             </button>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
             {isWebhookConnected && unsyncedCount > 0 && (
               <button
                 type="button"
                 onClick={onSyncAllLocal}
                 disabled={isLoading}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 text-xs font-semibold text-[#256f3a] bg-[#eef8f0] border border-[#b7dfc1] rounded-lg hover:bg-[#e1f3e5] transition-colors whitespace-nowrap shrink-0"
+                className="h-8 inline-flex items-center gap-1 px-2.5 text-[11px] font-semibold text-[#256f3a] bg-[#eef8f0] border border-[#b7dfc1] rounded-lg hover:bg-[#e1f3e5] transition-colors whitespace-nowrap shrink-0"
               >
-                <UploadCloud className="w-4 h-4" aria-hidden="true" />
-                <span>ซิงค์ Sheets ({unsyncedCount})</span>
+                <UploadCloud className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>ซิงค์ ({unsyncedCount})</span>
               </button>
             )}
 
@@ -257,17 +257,17 @@ export const StockRecordsTable: React.FC<StockRecordsTableProps> = ({
               type="button"
               onClick={handleCopyForSheets}
               disabled={filteredRecords.length === 0}
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 text-xs font-semibold text-[#1d2d3e] bg-white border border-[#bcc3ca] rounded-lg hover:bg-[#f5f6f7] transition-colors whitespace-nowrap shrink-0 disabled:opacity-40"
+              className="h-8 inline-flex items-center gap-1 px-2.5 text-[11px] font-semibold text-[#1d2d3e] bg-white border border-[#bcc3ca] rounded-lg hover:bg-[#f5f6f7] transition-colors whitespace-nowrap shrink-0 disabled:opacity-40"
             >
               {copiedTsv ? (
                 <>
-                  <Check className="w-4 h-4 text-[#256f3a]" aria-hidden="true" />
+                  <Check className="w-3.5 h-3.5 text-[#256f3a]" aria-hidden="true" />
                   <span>คัดลอกแล้ว</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-4 h-4 text-[#0070f2]" aria-hidden="true" />
-                  <span>คัดลอกวาง Sheets</span>
+                  <Copy className="w-3.5 h-3.5 text-[#0070f2]" aria-hidden="true" />
+                  <span>คัดลอก</span>
                 </>
               )}
             </button>
@@ -276,9 +276,9 @@ export const StockRecordsTable: React.FC<StockRecordsTableProps> = ({
               type="button"
               onClick={handleExportCsv}
               disabled={filteredRecords.length === 0}
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 text-xs font-semibold text-[#1d2d3e] bg-white border border-[#bcc3ca] rounded-lg hover:bg-[#f5f6f7] transition-colors whitespace-nowrap shrink-0 disabled:opacity-40"
+              className="h-8 inline-flex items-center gap-1 px-2.5 text-[11px] font-semibold text-[#1d2d3e] bg-white border border-[#bcc3ca] rounded-lg hover:bg-[#f5f6f7] transition-colors whitespace-nowrap shrink-0 disabled:opacity-40"
             >
-              <Download className="w-4 h-4 text-[#0070f2]" aria-hidden="true" />
+              <Download className="w-3.5 h-3.5 text-[#0070f2]" aria-hidden="true" />
               <span>CSV</span>
             </button>
 
@@ -286,42 +286,42 @@ export const StockRecordsTable: React.FC<StockRecordsTableProps> = ({
               <button
                 type="button"
                 onClick={onClearAllRecords}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 text-xs font-semibold text-[#aa0808] bg-white border border-[#f5c2c2] rounded-lg hover:bg-[#fff0f0] transition-colors whitespace-nowrap shrink-0"
+                className="h-8 inline-flex items-center gap-1 px-2.5 text-[11px] font-semibold text-[#aa0808] bg-white border border-[#f5c2c2] rounded-lg hover:bg-[#fff0f0] transition-colors whitespace-nowrap shrink-0"
               >
-                <Trash2 className="w-4 h-4" aria-hidden="true" />
+                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>ล้าง</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* Search & Location Filter */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-          <div className="sm:col-span-8 relative">
+        {/* Compact Search & Location Filter */}
+        <div className="grid grid-cols-12 gap-2">
+          <div className="col-span-7 sm:col-span-8 relative">
             <Search
-              className="w-4 h-4 text-[#556b82] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-3.5 h-3.5 text-[#556b82] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ค้นหา Batch หรือ Location..."
-              className="fiori-input w-full h-11 pl-10 pr-3.5 text-sm rounded-xl"
+              placeholder="ค้นหา Batch / Location..."
+              className="fiori-input w-full h-9 pl-8 pr-2.5 text-xs rounded-lg"
             />
           </div>
 
-          <div className="sm:col-span-4">
+          <div className="col-span-5 sm:col-span-4">
             <select
               aria-label="กรองตาม Location"
               value={locationFilter}
               onChange={(e) => setLocationFilter(e.target.value)}
-              className="fiori-input w-full h-11 px-3 text-xs sm:text-sm rounded-xl"
+              className="fiori-input w-full h-9 px-2 text-xs rounded-lg"
             >
               <option value="ALL">ทุก Location</option>
               {uniqueLocations.map((loc) => (
                 <option key={loc} value={loc}>
-                  Location: {loc}
+                  {loc}
                 </option>
               ))}
             </select>
@@ -331,93 +331,93 @@ export const StockRecordsTable: React.FC<StockRecordsTableProps> = ({
 
       {/* Data Views */}
       {isLoading ? (
-        <div className="p-5 space-y-3" aria-label="กำลังโหลดข้อมูล">
-          {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-14 w-full rounded-xl bg-[#eff1f2] animate-pulse" />
+        <div className="p-4 space-y-2.5" aria-label="กำลังโหลดข้อมูล">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="h-11 w-full rounded-lg bg-[#eff1f2] animate-pulse" />
           ))}
         </div>
       ) : filteredRecords.length === 0 ? (
-        <div className="py-12 px-5 text-center space-y-2">
-          <ScanBarcode className="w-8 h-8 text-[#a9b4be] mx-auto" aria-hidden="true" />
-          <p className="text-sm font-bold text-[#1d2d3e]">
+        <div className="py-9 px-4 text-center space-y-1.5">
+          <ScanBarcode className="w-7 h-7 text-[#a9b4be] mx-auto" aria-hidden="true" />
+          <p className="text-xs font-bold text-[#1d2d3e]">
             {records.length === 0 ? 'ยังไม่มีรายการที่บันทึก' : 'ไม่พบรายการที่ตรงกับคำค้นหา'}
           </p>
-          <p className="text-xs text-[#556b82] max-w-sm mx-auto">
+          <p className="text-[11px] text-[#556b82] max-w-xs mx-auto">
             {records.length === 0
-              ? 'สแกน Batch สะสมไว้ด้านบน เมื่อครบแล้วสแกน Location เพื่อบันทึกลงฐานข้อมูลทันที'
+              ? 'สแกน Batch สะสมไว้ด้านบน เมื่อครบแล้วสแกน Location เพื่อบันทึกทันที'
               : 'ลองล้างคำค้นหาหรือเลือกทุก Location'}
           </p>
         </div>
       ) : (
         <>
-          {/* MOBILE VIEW: SAP Fiori Object List Items (< md) */}
+          {/* COMPACT MOBILE VIEW: SAP Fiori Object List Items (< md) */}
           <div className="md:hidden divide-y divide-[#e5e7eb]">
             {viewTab === 'log'
               ? filteredRecords.map((rec) => (
-                  <article key={rec.localId} className="px-4 py-3.5 space-y-1.5">
-                    <div className="flex items-start justify-between gap-3">
+                  <article key={rec.localId} className="px-3.5 py-2.5 space-y-1">
+                    <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="font-mono text-[15px] font-bold text-[#1d2d3e] break-all">
+                        <div className="font-mono text-[13px] font-bold text-[#1d2d3e] break-all leading-snug">
                           {rec.batch}
                         </div>
-                        <div className="mt-0.5 text-xs text-[#556b82]">
-                          Location:{' '}
+                        <div className="text-[11px] text-[#556b82]">
+                          Loc:{' '}
                           <span className="font-mono font-semibold text-[#0070f2]">
                             {rec.location}
                           </span>
                         </div>
                       </div>
-                      <span className="font-mono text-[11px] tabular-nums text-[#556b82] shrink-0">
+                      <span className="font-mono text-[10px] tabular-nums text-[#556b82] shrink-0">
                         {rec.timestamp.slice(5, 16) || rec.timestamp}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <div className="flex items-center justify-between gap-2">
                       <div>{renderStatusIndicator(rec)}</div>
-                      <div className="flex items-center gap-1 -mr-2 shrink-0">
+                      <div className="flex items-center gap-0.5 -mr-1 shrink-0">
                         <button
                           type="button"
                           disabled={rec.syncStatus === 'saving'}
                           onClick={() => onEditRecord(rec)}
-                          className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#0070f2] hover:bg-[#ebf5fe] rounded-xl transition-colors disabled:opacity-30"
+                          className="h-8 w-8 flex items-center justify-center text-[#0070f2] hover:bg-[#ebf5fe] rounded-lg transition-colors disabled:opacity-30"
                           aria-label={`แก้ไข Batch ${rec.batch}`}
                         >
-                          <Pencil className="w-4 h-4" />
+                          <Pencil className="w-3.5 h-3.5" />
                         </button>
                         <button
                           type="button"
                           disabled={rec.syncStatus === 'saving'}
                           onClick={() => onDeleteRecord(rec)}
-                          className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#aa0808] hover:bg-[#fff0f0] rounded-xl transition-colors disabled:opacity-30"
+                          className="h-8 w-8 flex items-center justify-center text-[#aa0808] hover:bg-[#fff0f0] rounded-lg transition-colors disabled:opacity-30"
                           aria-label={`ลบ Batch ${rec.batch}`}
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
                   </article>
                 ))
               : summaryRows.map((row) => (
-                  <article key={row.location} className="px-4 py-3.5 space-y-1.5">
-                    <div className="flex items-start justify-between gap-3">
+                  <article key={row.location} className="px-3.5 py-2.5 space-y-1">
+                    <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="font-mono text-[15px] font-bold text-[#0070f2]">
+                        <div className="font-mono text-[13px] font-bold text-[#0070f2]">
                           {row.location}
                         </div>
-                        <div className="mt-0.5 text-xs text-[#556b82] font-mono truncate">
+                        <div className="text-[11px] text-[#556b82] font-mono truncate">
                           {row.batches.slice(0, 4).join(' · ')}
                           {row.batches.length > 4 ? ` +${row.batches.length - 4}` : ''}
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <div className="font-mono text-lg font-bold tabular-nums text-[#256f3a]">
+                        <div className="font-mono text-base font-bold tabular-nums text-[#256f3a] leading-none">
                           {row.batchCount.toLocaleString()}
                         </div>
-                        <div className="text-[11px] text-[#556b82]">Batch</div>
+                        <div className="text-[10px] text-[#556b82]">Batch</div>
                       </div>
                     </div>
-                    <div className="text-[11px] font-mono tabular-nums text-[#556b82]">
-                      บันทึกล่าสุด: {row.lastTimestamp || '—'}
+                    <div className="text-[10px] font-mono tabular-nums text-[#556b82]">
+                      ล่าสุด: {row.lastTimestamp || '—'}
                     </div>
                   </article>
                 ))}

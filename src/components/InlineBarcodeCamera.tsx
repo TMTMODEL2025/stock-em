@@ -45,6 +45,7 @@ export const InlineBarcodeCamera: React.FC<InlineBarcodeCameraProps> = ({
   onBarcodeDetected,
 }) => {
   const scannerRef = useRef<Html5Qrcode | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
   const activeTargetRef = useRef<ScanTargetField>(activeTarget);
   const onDetectedRef = useRef(onBarcodeDetected);
   const lastCodeRef = useRef<{ code: string; time: number }>({ code: '', time: 0 });
@@ -95,11 +96,16 @@ export const InlineBarcodeCamera: React.FC<InlineBarcodeCameraProps> = ({
 
     const scanConfig = {
       fps: 15,
-      qrbox: (viewfinderWidth: number, viewfinderHeight: number) => ({
-        width: Math.max(210, Math.min(340, Math.floor(viewfinderWidth * 0.86))),
-        height: Math.max(84, Math.min(126, Math.floor(viewfinderHeight * 0.42))),
-      }),
-      aspectRatio: 1.77,
+      qrbox: (viewfinderWidth: number, viewfinderHeight: number) => {
+        const visibleHeight = viewportRef.current?.clientHeight || 180;
+        const margin = 16;
+        const maxWidth = Math.floor(viewfinderWidth);
+        const maxHeight = Math.floor(Math.min(viewfinderHeight, visibleHeight));
+        return {
+          width: Math.min(maxWidth, Math.max(50, maxWidth - margin)),
+          height: Math.min(Math.floor(viewfinderHeight), Math.max(50, maxHeight - margin)),
+        };
+      },
     };
 
     const handleDecode = (
@@ -240,23 +246,23 @@ export const InlineBarcodeCamera: React.FC<InlineBarcodeCameraProps> = ({
       aria-label="กล้องสแกนบาร์โค้ด 1D ด้านบน"
       className="fiori-card rounded-2xl overflow-hidden"
     >
-      {/* Prominent Camera Mode Header Bar */}
-      <div className="px-4 py-3 bg-white border-b border-[#e5e7eb] flex items-center justify-between gap-3">
+      {/* Compact Camera Mode Header Bar */}
+      <div className="px-3 py-2 bg-white border-b border-[#e5e7eb] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <ScanBarcode
-            className={`w-5 h-5 shrink-0 ${
+            className={`w-4 h-4 shrink-0 ${
               activeTarget === 'batch' ? 'text-[#0070f2]' : 'text-[#256f3a]'
             }`}
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <h1 className="text-sm sm:text-base font-bold text-[#1d2d3e] truncate">
+            <h1 className="text-xs sm:text-sm font-bold text-[#1d2d3e] truncate leading-tight">
               {activeTarget === 'batch'
-                ? 'กำลังสแกน: Batch (สะสมรายการ)'
-                : 'กำลังสแกน: Location (ยิงเพื่อบันทึกทันที)'}
+                ? 'กำลังสแกน: Batch (สะสม)'
+                : 'กำลังสแกน: Location (บันทึก)'}
             </h1>
-            <p className="text-[11px] text-[#556b82] truncate">
-              เฉพาะบาร์โค้ด 1D เท่านั้น · ไม่รับ QR Code
+            <p className="text-[10px] text-[#556b82] truncate">
+              บาร์โค้ด 1D เท่านั้น · ไม่รับ QR
             </p>
           </div>
         </div>
@@ -266,26 +272,26 @@ export const InlineBarcodeCamera: React.FC<InlineBarcodeCameraProps> = ({
             <button
               type="button"
               onClick={() => setSelectedCameraIdx((i) => (i + 1) % availableCameras.length)}
-              className="min-h-[40px] inline-flex items-center gap-1 px-2.5 text-xs font-semibold text-[#0070f2] bg-[#ebf5fe] border border-[#b9d9fb] rounded-xl hover:bg-[#dcecfd] transition-colors whitespace-nowrap shrink-0"
+              className="h-8 inline-flex items-center gap-1 px-2 text-[11px] font-semibold text-[#0070f2] bg-[#ebf5fe] border border-[#b9d9fb] rounded-lg hover:bg-[#dcecfd] transition-colors whitespace-nowrap shrink-0"
               aria-label="สลับกล้อง"
             >
-              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>สลับกล้อง</span>
+              <RefreshCw className="w-3 h-3" aria-hidden="true" />
+              <span>สลับ</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => setCameraActive((v) => !v)}
-            className="min-h-[40px] inline-flex items-center gap-1.5 px-3 text-xs font-semibold text-[#1d2d3e] bg-[#f5f6f7] border border-[#d9dcdf] rounded-xl hover:bg-[#ebedf0] transition-colors whitespace-nowrap shrink-0"
+            className="h-8 inline-flex items-center gap-1 px-2.5 text-[11px] font-semibold text-[#1d2d3e] bg-[#f5f6f7] border border-[#d9dcdf] rounded-lg hover:bg-[#ebedf0] transition-colors whitespace-nowrap shrink-0"
           >
             {cameraActive ? (
               <>
-                <CameraOff className="w-4 h-4 text-[#556b82]" aria-hidden="true" />
+                <CameraOff className="w-3.5 h-3.5 text-[#556b82]" aria-hidden="true" />
                 <span>พักกล้อง</span>
               </>
             ) : (
               <>
-                <Camera className="w-4 h-4 text-[#0070f2]" aria-hidden="true" />
+                <Camera className="w-3.5 h-3.5 text-[#0070f2]" aria-hidden="true" />
                 <span>เปิดกล้อง</span>
               </>
             )}
@@ -293,17 +299,17 @@ export const InlineBarcodeCamera: React.FC<InlineBarcodeCameraProps> = ({
         </div>
       </div>
 
-      {/* Dominant Inline Camera Viewport */}
+      {/* Prominent Compact Inline Camera Viewport */}
       <div
+        ref={viewportRef}
         className={`relative w-full bg-[#131e29] transition-all ${
-          cameraActive ? 'min-h-[200px] sm:min-h-[250px]' : 'min-h-[84px]'
+          cameraActive ? 'h-[180px] sm:h-[220px]' : 'h-[56px]'
         } flex items-center justify-center overflow-hidden`}
       >
         {cameraActive ? (
           <>
             <div id="fiori-inline-barcode-camera" className="w-full" />
 
-            {/* Crisp Visual Flash Overlay on 1D Barcode Read */}
             {flashSuccess && (
               <div
                 aria-hidden="true"
@@ -312,68 +318,68 @@ export const InlineBarcodeCamera: React.FC<InlineBarcodeCameraProps> = ({
             )}
 
             {isStarting && !cameraNotice && (
-              <div className="absolute inset-0 flex items-center justify-center bg-[#131e29] text-sm text-white">
+              <div className="absolute inset-0 flex items-center justify-center bg-[#131e29] text-xs text-white">
                 กำลังเปิดกล้องสแกนบาร์โค้ด 1D...
               </div>
             )}
 
             {cameraNotice && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 bg-[#131e29] text-center">
-                <AlertCircle className="w-6 h-6 text-[#9ecbf9]" aria-hidden="true" />
-                <p className="text-xs sm:text-sm text-white/90 max-w-sm leading-relaxed">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 bg-[#131e29] text-center">
+                <AlertCircle className="w-5 h-5 text-[#9ecbf9]" aria-hidden="true" />
+                <p className="text-[11px] sm:text-xs text-white/90 max-w-xs leading-relaxed">
                   {cameraNotice}
                 </p>
                 <button
                   type="button"
                   onClick={() => setRestartCounter((c) => c + 1)}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-4 text-xs font-semibold text-white bg-[#0070f2] rounded-xl hover:bg-[#0064d9]"
+                  className="h-8 inline-flex items-center gap-1.5 px-3 text-[11px] font-semibold text-white bg-[#0070f2] rounded-lg hover:bg-[#0064d9]"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <RefreshCw className="w-3 h-3" aria-hidden="true" />
                   <span>ตรวจสอบกล้องอีกครั้ง</span>
                 </button>
               </div>
             )}
 
             {lastScanLabel && !cameraNotice && !isStarting && (
-              <div className="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 max-w-[92%] px-3.5 py-1.5 rounded-lg bg-[#1d2d3e]/88 backdrop-blur-xs text-white text-xs font-mono truncate">
+              <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 max-w-[92%] px-2.5 py-1 rounded-md bg-[#1d2d3e]/88 text-white text-[11px] font-mono truncate">
                 {lastScanLabel}
               </div>
             )}
           </>
         ) : (
-          <div className="py-5 px-4 text-center text-xs text-white/80">
-            พักกล้องอยู่ — กด “เปิดกล้อง” ด้านบน หรือยิงบาร์โค้ดลงช่อง Batch / Location ด้านล่างได้ทันที
+          <div className="py-3.5 px-3 text-center text-[11px] text-white/80">
+            พักกล้องอยู่ — กด “เปิดกล้อง” หรือยิงบาร์โค้ดลงช่องด้านล่างได้ทันที
           </div>
         )}
       </div>
 
-      {/* Prominent 2-Step SAP Fiori Target Switcher directly below viewfinder */}
-      <div className="p-3 bg-[#f5f6f7] border-t border-[#e5e7eb] grid grid-cols-2 gap-2.5">
+      {/* Compact 2-Step Target Switcher */}
+      <div className="p-2 bg-[#f5f6f7] border-t border-[#e5e7eb] grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={() => onChangeTarget('batch')}
-          className={`min-h-[52px] px-3 py-2 rounded-xl border text-left transition-all flex items-center gap-2.5 ${
+          className={`h-10 px-2.5 rounded-lg border text-left transition-all flex items-center gap-2 ${
             activeTarget === 'batch'
               ? 'bg-[#0070f2] text-white border-[#0070f2] shadow-xs'
               : 'bg-white text-[#1d2d3e] border-[#d9dcdf] hover:border-[#0070f2]'
           }`}
         >
           <Layers
-            className={`w-5 h-5 shrink-0 ${
+            className={`w-4 h-4 shrink-0 ${
               activeTarget === 'batch' ? 'text-white' : 'text-[#0070f2]'
             }`}
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <div className="text-xs sm:text-sm font-bold leading-tight truncate">
-              1. สแกน Batch
+            <div className="text-[11px] sm:text-xs font-bold leading-tight truncate">
+              1. สแกน Batch ({pendingBatchCount})
             </div>
             <div
-              className={`text-[11px] leading-tight mt-0.5 truncate tabular-nums ${
+              className={`text-[10px] leading-tight truncate ${
                 activeTarget === 'batch' ? 'text-white/85' : 'text-[#556b82]'
               }`}
             >
-              สะสมไว้ ({pendingBatchCount} รายการ)
+              สะสมรายการ
             </div>
           </div>
         </button>
@@ -381,28 +387,28 @@ export const InlineBarcodeCamera: React.FC<InlineBarcodeCameraProps> = ({
         <button
           type="button"
           onClick={() => onChangeTarget('location')}
-          className={`min-h-[52px] px-3 py-2 rounded-xl border text-left transition-all flex items-center gap-2.5 ${
+          className={`h-10 px-2.5 rounded-lg border text-left transition-all flex items-center gap-2 ${
             activeTarget === 'location'
               ? 'bg-[#256f3a] text-white border-[#256f3a] shadow-xs'
               : 'bg-white text-[#1d2d3e] border-[#d9dcdf] hover:border-[#256f3a]'
           }`}
         >
           <MapPin
-            className={`w-5 h-5 shrink-0 ${
+            className={`w-4 h-4 shrink-0 ${
               activeTarget === 'location' ? 'text-white' : 'text-[#256f3a]'
             }`}
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <div className="text-xs sm:text-sm font-bold leading-tight truncate">
+            <div className="text-[11px] sm:text-xs font-bold leading-tight truncate">
               2. สแกน Location
             </div>
             <div
-              className={`text-[11px] leading-tight mt-0.5 truncate ${
+              className={`text-[10px] leading-tight truncate ${
                 activeTarget === 'location' ? 'text-white/85' : 'text-[#556b82]'
               }`}
             >
-              {pendingBatchCount > 0 ? 'ยิงเพื่อบันทึกทันที' : 'สแกน Batch ก่อน'}
+              {pendingBatchCount > 0 ? 'ยิงเพื่อบันทึก' : 'สแกน Batch ก่อน'}
             </div>
           </div>
         </button>

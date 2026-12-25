@@ -67,6 +67,11 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+#fiori-inline-barcode-camera video {
+  width: 100% !important;
+  display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
